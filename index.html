@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Sistem Informasi Surat Keuchik | Gampong Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #15803d; border-radius: 10px; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeInUp { animation: fadeInUp 0.4s ease-out forwards; }
+        .btn-hover { transition: all 0.2s ease; transform: scale(1); }
+        .btn-hover:hover { transform: scale(1.02); box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.15); }
+        .service-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.2);
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; padding: 0; margin: 0; }
+            .glass-card { box-shadow: none; background: white; padding: 0; margin: 0; }
+            .print-container { margin: 0; padding: 20px; }
+            .kop-surat-print { text-align: center !important; display: block !important; }
+            .kop-surat-print div, .kop-surat-print h1, .kop-surat-print h2, .kop-surat-print h3, .kop-surat-print p {
+                text-align: center !important;
+                margin-left: auto !important;
+                margin-right: auto !important;
+            }
+        }
+        .kop-surat-print { text-align: center; }
+        /* Sembunyikan spinner number input */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; margin: 0; 
+        }
+        input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+    </style>
+</head>
+<body>
+
+    <nav class="bg-gradient-to-r from-green-800 to-green-700 text-white shadow-2xl no-print sticky top-0 z-50">
+        <div class="container mx-auto px-5 py-4 flex flex-wrap justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white/20 p-2 rounded-xl backdrop-blur-sm">
+                    <i class="fas fa-landmark text-2xl"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-2xl tracking-tight">E-Office Keuchik</span>
+                    <p class="text-xs text-green-100">Gampong kumbang gogo  · Digital & Profesional</p>
+                </div>
+            </div>
+            <div class="flex space-x-2 mt-3 sm:mt-0" id="nav-buttons"></div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <div id="page-content" class="animate-fadeInUp"></div>
+    </div>
+
+    <footer class="text-center text-gray-600 py-8 text-sm no-print border-t border-green-200 mt-8 bg-white/50">
+        <div class="container mx-auto">
+            <i class="fas fa-balance-scale text-green-600 mr-2"></i> Sistem Informasi Surat Keuchik Digital 
+            <span class="mx-2">•</span> Data tersimpan secara lokal 
+            <span class="mx-2">•</span> <i class="fas fa-shield-alt"></i> Aman & Terpercaya
+        </div>
+    </footer>
+
+    <script>
+        // ======================= DATA PENDUDUK LENGKAP ======================
+        let daftarWarga = [
+            { nik: "1101011001230001", nama: "Andi Saputra", tempatLahir: "Banda Aceh", tglLahir: "1990-05-12", jk: "Laki-laki", agama: "Islam", statusKawin: "Kawin", pekerjaan: "Petani", alamat: "Gampong Maju Jaya, RT 01/RW 02", noKK: "1101011001230001" },
+            { nik: "1101011001230002", nama: "Siti Aminah", tempatLahir: "Aceh Besar", tglLahir: "1995-08-22", jk: "Perempuan", agama: "Islam", statusKawin: "Kawin", pekerjaan: "Ibu Rumah Tangga", alamat: "Gampong Maju Jaya, RT 01/RW 02", noKK: "1101011001230002" },
+            { nik: "1101011001230003", nama: "Budi Hermawan", tempatLahir: "Banda Aceh", tglLahir: "1988-03-01", jk: "Laki-laki", agama: "Islam", statusKawin: "Kawin", pekerjaan: "Wiraswasta", alamat: "Gampong Maju Jaya, RT 02/RW 01", noKK: "1101011001230003" },
+            { nik: "1101011001230004", nama: "Dewi Kartika", tempatLahir: "Aceh Tengah", tglLahir: "1992-11-20", jk: "Perempuan", agama: "Islam", statusKawin: "Belum Kawin", pekerjaan: "Guru", alamat: "Gampong Maju Jaya, RT 03/RW 02", noKK: "1101011001230004" },
+            { nik: "1101011001230005", nama: "Teuku Malik", tempatLahir: "Banda Aceh", tglLahir: "1985-07-09", jk: "Laki-laki", agama: "Islam", statusKawin: "Kawin", pekerjaan: "Nelayan", alamat: "Gampong Maju Jaya, RT 02/RW 02", noKK: "1101011001230005" }
+        ];
+
+        let pengajuanList = JSON.parse(localStorage.getItem('pengajuanSurat')) || [];
+
+        function simpanPengajuan() { localStorage.setItem('pengajuanSurat', JSON.stringify(pengajuanList)); }
+
+        // Fungsi untuk memvalidasi dan memformat NIK (hanya angka, max 16 digit)
+        function validateAndFormatNIK(inputElement) {
+            let value = inputElement.value;
+            // Hanya angka yang diperbolehkan
+            value = value.replace(/[^0-9]/g, '');
+            // Batasi maksimal 16 digit
+            if (value.length > 16) {
+                value = value.slice(0, 16);
+            }
+            inputElement.value = value;
+            
+            // Update panjang karakter display
+            const lengthDisplay = inputElement.parentElement?.querySelector('.nik-length');
+            if (lengthDisplay) {
+                lengthDisplay.textContent = `${value.length}/16 digit`;
+                if (value.length === 16) {
+                    lengthDisplay.classList.add('text-green-600');
+                    lengthDisplay.classList.remove('text-red-500');
+                } else {
+                    lengthDisplay.classList.add('text-red-500');
+                    lengthDisplay.classList.remove('text-green-600');
+                }
+            }
+            return value;
+        }
+
+        function generateNoSurat(jenis) {
+            const now = new Date();
+            const tahun = now.getFullYear();
+            const bulan = String(now.getMonth() + 1).padStart(2,'0');
+            const random = Math.floor(Math.random() * 999) + 1;
+            let kode = "";
+            if (jenis.includes("KTP")) kode = "KTP";
+            else if (jenis.includes("Domisili")) kode = "DOM";
+            else if (jenis.includes("Usaha")) kode = "SKU";
+            else if (jenis.includes("Kematian")) kode = "KMN";
+            else if (jenis.includes("Tidak Mampu")) kode = "SKTM";
+            else if (jenis.includes("Kelakuan")) kode = "SKB";
+            else if (jenis.includes("Ahli Waris")) kode = "AWR";
+            else if (jenis.includes("Penduduk")) kode = "SKP";
+            else if (jenis.includes("Penghasilan")) kode = "SKPEN";
+            else if (jenis.includes("Beda Nama")) kode = "SKBN";
+            else kode = "UM";
+            return `470.2/${kode}/${bulan}/${tahun}/${random}`;
+        }
+
+        function cetakSurat(id) {
+            const surat = pengajuanList.find(p => p.id === id);
+            if(!surat) return alert("Surat tidak ditemukan!");
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html><head><title>Cetak Surat - ${surat.jenis}</title>
+                <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+                <style>
+                    body { font-family: 'Inter', sans-serif; padding: 40px; background: white; }
+                    .kop-surat { text-align: center !important; }
+                    .kop-surat div, .kop-surat h1, .kop-surat h2, .kop-surat h3, .kop-surat p { text-align: center !important; }
+                </style>
+                </head><body><div class="max-w-3xl mx-auto print-container">${surat.kontenHtml}
+                <hr class="my-4"><div class="text-center text-xs text-gray-400">Dicetak dari Sistem Keuchik Digital - ${new Date().toLocaleString()}</div>
+                </div></body></html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Kop surat dengan logo di tengah - PERFECT CENTER
+        function renderKopSurat() {
+            return `
+                <div class="kop-surat text-center border-b-2 border-green-700 pb-4 mb-6" style="text-align: center !important;">
+                    <div class="flex justify-center items-center gap-3 mb-2" style="display: flex; justify-content: center;">
+                        <i class="fas fa-building text-4xl text-green-700"></i>
+                        <i class="fas fa-balance-scale text-4xl text-green-700"></i>
+                        <i class="fas fa-landmark text-4xl text-green-700"></i>
+                    </div>
+                    <h2 class="font-bold text-2xl text-green-800">PEMERINTAH KABUPATEN PIDIE</h2>
+                    <h3 class="font-semibold text-xl">KECAMATAN PADANG TIJI</h3>
+                    <h1 class="font-bold text-2xl mt-2">GAMPONG kumbang gogo </h1>
+                    <p class="text-sm">Jalan T. Panglima Polem Desa kumbang gogo Kecamatan Padang Tiji - 24161</p>
+                    <p class="text-xs mt-1">Email: kumbanggogo@gmail.com | Telp: -</p>
+                    <div class="w-24 h-0.5 bg-green-600 mx-auto mt-3"></div>
+                </div>
+            `;
+        }
+
+        function buatTemplateSurat(pengajuan) {
+            const tglSurat = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+            const warga = {
+                nama: pengajuan.nama || "-",
+                nik: pengajuan.nik || "-",
+                tempatLahir: pengajuan.tempatLahir || "-",
+                tglLahir: pengajuan.tglLahir || "-",
+                agama: pengajuan.agama || "-",
+                statusKawin: pengajuan.statusKawin || "-",
+                pekerjaan: pengajuan.pekerjaan || "-",
+                alamat: pengajuan.alamat || "-"
+            };
+            const keperluan = pengajuan.keperluan || "-";
+            const keterangan = pengajuan.keterangan || "";
+            
+            let konten = renderKopSurat();
+            konten += `<div class="text-center mb-6"><h1 class="font-bold text-xl uppercase">${pengajuan.jenis}</h1><p class="text-sm">Nomor: ${pengajuan.noSurat}</p></div>`;
+            konten += `<div class="mt-4"><p class="mb-3">Yang bertanda tangan di bawah ini, Keuchik Gampong kumbang gogo, Kecamatan Padang Tiji, Kabupaten Pidie, dengan ini menerangkan bahwa:</p>`;
+            konten += `<table class="w-full mt-3 border-collapse" style="width:100%;">
+                <tr><td class="py-1.5 w-1/3" style="padding: 6px 0;"><strong>Nama Lengkap</strong></td><td style="padding: 6px 0;">: ${warga.nama}</td></tr>
+                <tr><td class="py-1.5" style="padding: 6px 0;"><strong>NIK</strong></td><td style="padding: 6px 0;">: ${warga.nik}</td></tr>
+                <tr><td class="py-1.5" style="padding: 6px 0;"><strong>Tempat / Tgl Lahir</strong></td><td style="padding: 6px 0;">: ${warga.tempatLahir}, ${warga.tglLahir}</td></tr>
+                <tr><td class="py-1.5" style="padding: 6px 0;"><strong>Agama</strong></td><td style="padding: 6px 0;">: ${warga.agama}</td></tr>
+                <tr><td class="py-1.5" style="padding: 6px 0;"><strong>Status Perkawinan</strong></td><td style="padding: 6px 0;">: ${warga.statusKawin}</td></tr>
+                <tr><td class="py-1.5" style="padding: 6px 0;"><strong>Pekerjaan</strong></td><td style="padding: 6px 0;">: ${warga.pekerjaan}</td></tr>
+                <tr><td class="py-1.5" style="padding: 6px 0;"><strong>Alamat</strong></td><td style="padding: 6px 0;">: ${warga.alamat}</td></tr>
+              </table>`;
+            
+            const suratTemplates = {
+                "Surat Keterangan Domisili": `Benar bahwa yang bersangkutan berdomisili di wilayah Gampong kumbang gogo dan tercatat sebagai penduduk setempat. Surat ini dibuat untuk keperluan <strong>${keperluan}</strong>.`,
+                "Surat Keterangan Usaha": `Benar bahwa yang bersangkutan memiliki usaha dengan jenis <strong>${keperluan}</strong> yang beralamat di ${warga.alamat}. Surat ini dipergunakan untuk keperluan administrasi perizinan usaha.`,
+                "Surat Keterangan Kematian": `Telah meninggal dunia pada hari/tanggal: <strong>${keperluan}</strong>. ${keterangan ? 'Sebab: '+keterangan : ''} Demikian surat ini dibuat untuk keperluan administrasi kependudukan.`,
+                "Surat Keterangan Tidak Mampu (SKTM)": `Kepala keluarga tersebut termasuk dalam kategori <strong>Keluarga Tidak Mampu / Prasejahtera</strong>. Surat ini dibuat untuk keperluan <strong>${keperluan}</strong> (bantuan sosial/beasiswa/BPJS).`,
+                "Surat Keterangan Kelakuan Baik": `Yang bersangkutan selama berdomisili di Gampong kumbang gogo tidak pernah terlibat tindak kriminal atau melanggar hukum, serta berkelakuan baik. Surat ini untuk keperluan <strong>${keperluan}</strong>.`,
+                "Surat Keterangan Ahli Waris": `Bahwa yang bersangkutan adalah ahli waris yang sah dari pewaris <strong>${keperluan}</strong>. Surat ini dibuat untuk keperluan pembagian waris/pengurusan hak milik.`,
+                "Surat Keterangan Penduduk": `Menerangkan dengan sesungguhnya bahwa yang bersangkutan adalah penduduk tetap Gampong kumbang gogo. Surat ini untuk keperluan <strong>${keperluan}</strong>.`,
+                "Surat Keterangan Penghasilan": `Yang bersangkutan memiliki penghasilan rata-rata <strong>${keperluan}</strong> per bulan sebagai ${warga.pekerjaan}. Surat ini untuk keperluan administrasi perbankan/bantuan sosial.`,
+                "Surat Keterangan Beda Nama": `Menerangkan bahwa nama yang bersangkutan dalam KTP <strong>${warga.nama}</strong> sama dengan nama ${keperluan}. Surat ini untuk keperluan administrasi kependudukan/sertifikat.`,
+                "Permohonan Pembuatan KTP/KK": `Memohon kepada Dinas Kependudukan dan Catatan Sipil untuk menerbitkan <strong>${keperluan}</strong> atas nama yang bersangkutan. Surat pengantar ini sah untuk digunakan.`,
+                "Surat Izin Keramaian": `Memberikan izin keramaian/acara <strong>${keperluan}</strong> yang akan dilaksanakan pada ${keterangan || "tanggal yang ditentukan"}. Diharapkan menjaga ketertiban dan keamanan.`,
+                "Surat Rekomendasi Nikah": `Menerangkan bahwa yang bersangkutan akan melangsungkan pernikahan dengan <strong>${keperluan}</strong>. Tidak terdapat halangan agama dan hukum untuk melangsungkan pernikahan.`
+            };
+            konten += `<p class="mt-4">${suratTemplates[pengajuan.jenis] || `Diberikan kepada yang bersangkutan untuk keperluan <strong>${keperluan}</strong>. Surat ini sah digunakan sesuai peruntukannya.`} ${keterangan && !pengajuan.jenis.includes("Kematian") && !pengajuan.jenis.includes("Keramaian") ? '<br><i>Catatan: '+keterangan+'</i>' : ''}</p>`;
+            
+            konten += `<div class="mt-10 flex justify-between items-end">
+                <div class="text-right"><p>Gampong kumbang gogo, ${tglSurat}<br>Keuchik Gampong kumbang gogo</p><p class="mt-6"><u><strong>zulklifli S.Pd,M.Pd</strong></u></p><p class="text-xs"></p></div>
+            </div>`;
+            return konten;
+        }
+
+        function buatSuratBaru(jenisSurat, dataForm) {
+            const nik = dataForm.nik;
+            const wargaExist = daftarWarga.find(w => w.nik === nik);
+            
+            const newPengajuan = {
+                id: Date.now(),
+                jenis: jenisSurat,
+                nik: nik,
+                nama: dataForm.nama || (wargaExist ? wargaExist.nama : ""),
+                tempatLahir: dataForm.tempatLahir || (wargaExist ? wargaExist.tempatLahir : ""),
+                tglLahir: dataForm.tglLahir || (wargaExist ? wargaExist.tglLahir : ""),
+                agama: dataForm.agama || (wargaExist ? wargaExist.agama : ""),
+                statusKawin: dataForm.statusKawin || (wargaExist ? wargaExist.statusKawin : ""),
+                pekerjaan: dataForm.pekerjaan || (wargaExist ? wargaExist.pekerjaan : ""),
+                alamat: dataForm.alamat || (wargaExist ? wargaExist.alamat : ""),
+                keperluan: dataForm.keperluan || "-",
+                keterangan: dataForm.keterangan || "",
+                tanggalPengajuan: new Date().toISOString(),
+                noSurat: generateNoSurat(jenisSurat),
+                status: "Selesai",
+                kontenHtml: ""
+            };
+            
+            if(!newPengajuan.nama) {
+                alert("⚠️ Data pemohon tidak lengkap! Silakan isi Nama Lengkap.");
+                return false;
+            }
+            
+            newPengajuan.kontenHtml = buatTemplateSurat(newPengajuan);
+            pengajuanList.unshift(newPengajuan);
+            simpanPengajuan();
+            alert(`✅ ${jenisSurat} berhasil dibuat!\nNo. Surat: ${newPengajuan.noSurat}`);
+            renderPage(currentPage);
+            return true;
+        }
+
+        // Daftar lengkap jenis surat (13 surat)
+        const semuaJenisSurat = [
+            "Surat Keterangan Domisili", "Surat Keterangan Usaha", "Surat Keterangan Kematian",
+            "Surat Keterangan Tidak Mampu (SKTM)", "Surat Keterangan Kelakuan Baik",
+            "Surat Keterangan Ahli Waris", "Surat Keterangan Penduduk", "Surat Keterangan Penghasilan",
+            "Surat Keterangan Beda Nama", "Permohonan Pembuatan KTP/KK", "Surat Izin Keramaian",
+            "Surat Rekomendasi Nikah", "Surat Pengantar Lainnya"
+        ];
+
+        function loadWargaData(nik, prefix = "") {
+            if (nik.length === 16) {
+                const warga = daftarWarga.find(w => w.nik === nik);
+                if(warga) {
+                    document.getElementById(prefix + 'nama').value = warga.nama;
+                    document.getElementById(prefix + 'tempatLahir').value = warga.tempatLahir;
+                    document.getElementById(prefix + 'tglLahir').value = warga.tglLahir;
+                    document.getElementById(prefix + 'agama').value = warga.agama;
+                    document.getElementById(prefix + 'statusKawin').value = warga.statusKawin;
+                    document.getElementById(prefix + 'pekerjaan').value = warga.pekerjaan;
+                    document.getElementById(prefix + 'alamat').value = warga.alamat;
+                }
+            }
+        }
+
+        function renderBeranda() {
+            let servicesHtml = `<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">`;
+            semuaJenisSurat.forEach(jenis => {
+                let icon = "fa-file-alt";
+                if(jenis.includes("Domisili")) icon = "fa-home";
+                else if(jenis.includes("Usaha")) icon = "fa-store";
+                else if(jenis.includes("Kematian")) icon = "fa-dove";
+                else if(jenis.includes("Tidak Mampu")) icon = "fa-hand-holding-heart";
+                else if(jenis.includes("Kelakuan")) icon = "fa-user-check";
+                else if(jenis.includes("Ahli Waris")) icon = "fa-users";
+                else if(jenis.includes("Penduduk")) icon = "fa-address-card";
+                else if(jenis.includes("Penghasilan")) icon = "fa-chart-line";
+                else if(jenis.includes("Beda Nama")) icon = "fa-signature";
+                else if(jenis.includes("KTP")) icon = "fa-id-card";
+                else if(jenis.includes("Keramaian")) icon = "fa-music";
+                else if(jenis.includes("Nikah")) icon = "fa-heart";
+                
+                servicesHtml += `<div onclick="pilihJenisSurat('${jenis}')" class="service-card bg-white rounded-xl p-3 shadow-md border border-green-200 hover:border-green-500 hover:bg-green-50 text-center">
+                    <i class="fas ${icon} text-2xl text-green-600 mb-1"></i>
+                    <p class="text-xs font-medium text-gray-700">${jenis.length > 25 ? jenis.substring(0,22)+'...' : jenis}</p>
+                </div>`;
+            });
+            servicesHtml += `</div>`;
+            
+            return `
+                <div class="glass-card p-8 space-y-6">
+                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl p-6 border border-green-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="bg-green-600 p-3 rounded-2xl text-white"><i class="fas fa-landmark text-2xl"></i></div>
+                            <h1 class="text-3xl font-bold text-green-800">Selamat Datang di E-Office Keuchik</h1>
+                        </div>
+                        <p class="text-gray-700 text-lg">Layanan administrasi surat menyurat digital dengan data pemohon lengkap (Nama, NIK, TTL, Agama, Status Kawin, Pekerjaan, Alamat).</p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-xl p-6 shadow-lg border-l-8 border-green-500"><i class="fas fa-file-alt text-4xl text-green-600 mb-3"></i><h3 class="font-bold text-2xl">${pengajuanList.length}</h3><p>Total Surat Terbit</p></div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg border-l-8 border-emerald-500"><i class="fas fa-file-signature text-4xl text-emerald-600 mb-3"></i><h3 class="font-bold text-2xl">${semuaJenisSurat.length}</h3><p>Jenis Surat Lengkap</p></div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg border-l-8 border-teal-500"><i class="fas fa-users text-4xl text-teal-600 mb-3"></i><h3 class="font-bold text-2xl">${daftarWarga.length}</h3><p>Warga Terdaftar</p></div>
+                    </div>
+                    <div class="bg-blue-50 rounded-xl p-5">
+                        <h2 class="font-semibold text-lg"><i class="fas fa-bolt mr-2"></i> Layanan Unggulan (Klik Langsung)</h2>
+                        <div class="flex flex-wrap gap-2 mt-3">
+                            ${["Surat Keterangan Domisili","Surat Keterangan Usaha","Surat Keterangan Kematian","Surat Keterangan Tidak Mampu (SKTM)","Surat Keterangan Kelakuan Baik","Permohonan Pembuatan KTP/KK"].map(j => `<span onclick="pilihJenisSurat('${j}')" class="bg-white px-4 py-2 rounded-full text-sm shadow cursor-pointer hover:bg-green-100"><i class="fas fa-${j.includes("Domisili")?"home":j.includes("Usaha")?"store":j.includes("Kematian")?"dove":j.includes("Tidak Mampu")?"hand-holding-heart":j.includes("Kelakuan")?"user-check":"id-card"} text-green-600"></i> ${j.split(" ").slice(0,2).join(" ")}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="bg-green-50 rounded-xl p-5">
+                        <h2 class="font-semibold text-lg"><i class="fas fa-star text-yellow-500"></i> Semua Jenis Surat Tersedia (${semuaJenisSurat.length} Surat)</h2>
+                        ${servicesHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAjukanSurat() {
+            return `
+                <div class="glass-card p-8">
+                    <div class="flex items-center gap-3 border-b border-green-200 pb-4 mb-6">
+                        <div class="bg-green-100 p-3 rounded-xl"><i class="fas fa-edit text-2xl text-green-700"></i></div>
+                        <h2 class="text-2xl font-bold text-gray-800">Form Data Pemohon & Surat</h2>
+                    </div>
+                    <form id="formSuratBaru" class="space-y-5">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div><label class="font-semibold">📄 Jenis Surat</label>
+                            <select id="jenisSurat" class="w-full border-2 rounded-xl p-3">${semuaJenisSurat.map(j => `<option value="${j}">${j}</option>`).join('')}</select></div>
+                            <div><label class="font-semibold">🆔 NIK (16 digit angka)</label>
+                            <input type="number" id="nik" placeholder="Masukkan NIK 16 digit" class="w-full border-2 rounded-xl p-3" inputmode="numeric" maxlength="16">
+                            <div class="flex justify-between mt-1"><p class="text-xs text-gray-400">*Hanya angka, maksimal 16 digit</p><p class="text-xs nik-length text-red-500">0/16 digit</p></div></div>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-5 rounded-xl">
+                            <h3 class="font-bold text-lg mb-3 text-gray-700"><i class="fas fa-user-circle mr-2"></i> Data Lengkap Pemohon</h3>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div><label>Nama Lengkap <span class="text-red-500">*</span></label><input id="nama" class="w-full border-2 rounded-xl p-2" required></div>
+                                <div><label>Tempat Lahir</label><input id="tempatLahir" class="w-full border-2 rounded-xl p-2"></div>
+                                <div><label>Tanggal Lahir</label><input id="tglLahir" type="date" class="w-full border-2 rounded-xl p-2"></div>
+                                <div><label>Agama</label><input id="agama" placeholder="" class="w-full border-2 rounded-xl p-2"></div>
+                                <div><label>Status Perkawinan</label>
+                                <select id="statusKawin" class="w-full border-2 rounded-xl p-2"><option>Belum Kawin</option><option>Kawin</option><option>Cerai Hidup</option><option>Cerai Mati</option></select></div>
+                                <div><label>Pekerjaan</label><input id="pekerjaan" class="w-full border-2 rounded-xl p-2"></div>
+                                <div class="md:col-span-2"><label>Alamat Lengkap</label><textarea id="alamat" rows="2" class="w-full border-2 rounded-xl p-2"></textarea></div>
+                            </div>
+                        </div>
+                        
+                        <div><label class="font-semibold">📝 Keperluan / Detail Surat</label><input id="keperluan" placeholder="Contoh: Melamar kerja / Tanggal meninggal / Jenis usaha" class="w-full border-2 rounded-xl p-3"></div>
+                        <div><label class="font-semibold">✏️ Keterangan Tambahan</label><textarea id="keterangan" rows="2" class="w-full border-2 rounded-xl p-3" placeholder="Catatan khusus"></textarea></div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white py-3 rounded-xl font-bold text-lg btn-hover"><i class="fas fa-paper-plane mr-2"></i> Terbitkan Surat</button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function renderDaftarSurat() {
+            if(pengajuanList.length===0) return `<div class="glass-card p-12 text-center"><i class="fas fa-folder-open text-6xl text-gray-300 mb-4"></i><p class="text-gray-500">Belum ada surat.</p></div>`;
+            let html = `<div class="glass-card p-6"><h2 class="text-2xl font-bold mb-4">📋 Riwayat Surat</h2><div class="overflow-x-auto"><table class="w-full"><thead><tr class="bg-gray-100"><th class="p-2 text-left">No.Surat</th><th class="p-2 text-left">Jenis</th><th class="p-2 text-left">Pemohon</th><th class="p-2 text-left">Tgl</th><th class="p-2 text-center">Aksi</th></tr></thead><tbody>`;
+            pengajuanList.forEach(s => {
+                html += `<tr class="border-b"><td class="p-2 text-xs font-mono">${s.noSurat}</td><td class="p-2">${s.jenis.substring(0,25)}</td><td class="p-2">${s.nama}</td><td class="p-2 text-sm">${new Date(s.tanggalPengajuan).toLocaleDateString('id-ID')}</td>
+                <td class="p-2 text-center"><button onclick="cetakSurat(${s.id})" class="bg-blue-500 text-white px-3 py-1 rounded-lg text-sm"><i class="fas fa-print"></i> Cetak</button>
+                <button onclick="hapusSurat(${s.id})" class="bg-red-500 text-white px-3 py-1 rounded-lg text-sm ml-1"><i class="fas fa-trash"></i> Hapus</button></td></tr>`;
+            });
+            html += `</tbody></table></div><div class="mt-3 text-right">Total: ${pengajuanList.length} surat</div></div>`;
+            return html;
+        }
+
+        // Halaman KTP/KK dengan FORM DATA PEMOHON LENGKAP & NIK 16 DIGIT
+        function renderPermohonanKTP() {
+            return `
+                <div class="glass-card p-8">
+                    <div class="flex items-center gap-3 border-b border-indigo-200 pb-4 mb-6">
+                        <div class="bg-indigo-100 p-3 rounded-xl"><i class="fas fa-id-card text-2xl text-indigo-700"></i></div>
+                        <h2 class="text-2xl font-bold text-gray-800">Layanan Pengantar KTP & KK</h2>
+                    </div>
+                    <div class="bg-indigo-50 p-4 rounded-xl mb-6 border border-indigo-200">
+                        <i class="fas fa-stamp text-indigo-600 mr-2"></i> <strong>Permohonan resmi</strong> — Surat pengantar untuk Dinas Dukcapil akan diterbitkan otomatis dengan data pemohon lengkap.
+                    </div>
+                    <form id="formKtp" class="space-y-5">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div><label class="font-semibold">🆔 NIK Pemohon (16 digit angka)</label>
+                            <input type="number" id="nikKtp" placeholder="Masukkan NIK 16 digit" class="w-full border-2 rounded-xl p-3" inputmode="numeric" maxlength="16">
+                            <div class="flex justify-between mt-1"><p class="text-xs text-gray-400">*Hanya angka, maksimal 16 digit</p><p class="text-xs nik-length-ktp text-red-500">0/16 digit</p></div></div>
+                            <div><label class="font-semibold">📄 Jenis Permohonan</label>
+                            <select id="jenisKtp" class="w-full border-2 rounded-xl p-3">
+                                <option>Pembuatan KTP Baru (umur 17+)</option>
+                                <option>Penggantian KTP Hilang/Rusak</option>
+                                <option>Pembuatan Kartu Keluarga (KK)</option>
+                                <option>Perubahan Data Kependudukan</option>
+                                <option>Perekaman KTP Elektronik</option>
+                            </select></div>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-5 rounded-xl border border-gray-200">
+                            <h3 class="font-bold text-lg mb-3 text-gray-700"><i class="fas fa-user-circle mr-2"></i> Data Lengkap Pemohon</h3>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div><label>Nama Lengkap <span class="text-red-500">*</span></label><input id="namaKtp" class="w-full border-2 rounded-xl p-2" required></div>
+                                <div><label>Tempat Lahir</label><input id="tempatLahirKtp" class="w-full border-2 rounded-xl p-2"></div>
+                                <div><label>Tanggal Lahir</label><input id="tglLahirKtp" type="date" class="w-full border-2 rounded-xl p-2"></div>
+                                <div><label>Agama</label><input id="agamaKtp" placeholder="Islam/Kristen/Hindu/Buddha" class="w-full border-2 rounded-xl p-2"></div>
+                                <div><label>Status Perkawinan</label>
+                                <select id="statusKawinKtp" class="w-full border-2 rounded-xl p-2">
+                                    <option>Belum Kawin</option><option>Kawin</option><option>Cerai Hidup</option><option>Cerai Mati</option>
+                                </select></div>
+                                <div><label>Pekerjaan</label><input id="pekerjaanKtp" class="w-full border-2 rounded-xl p-2"></div>
+                                <div class="md:col-span-2"><label>Alamat Lengkap</label><textarea id="alamatKtp" rows="2" class="w-full border-2 rounded-xl p-2"></textarea></div>
+                            </div>
+                        </div>
+                        
+                        <div><label class="font-semibold">📝 Alasan / Keterangan Tambahan</label>
+                        <textarea id="alasanKtp" rows="2" class="w-full border-2 rounded-xl p-3" placeholder="Contoh: Untuk keperluan administrasi sekolah/kerja, atau keterangan lain"></textarea></div>
+                        
+                        <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold text-lg btn-hover"><i class="fas fa-file-contract mr-2"></i> Ajukan & Terbitkan Surat Pengantar</button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function renderTentang() {
+            return `<div class="glass-card p-8"><h2 class="text-2xl font-bold mb-3">ℹ️ Tentang Sistem</h2>
+                <p>Sistem dengan <strong>${semuaJenisSurat.length} jenis surat</strong> dan data pemohon lengkap (7 field identitas).</p>
+                <p class="mt-2 text-sm"><i class="fas fa-lock text-green-600"></i> <strong>Keamanan NIK:</strong> NIK hanya terdiri dari 16 digit angka dan tidak dapat diisi huruf atau karakter khusus.</p>
+                <div class="bg-green-50 p-4 rounded-xl mt-4"><h3 class="font-bold">📜 Daftar Surat:</h3><ul class="grid md:grid-cols-2 gap-1 list-disc pl-5">${semuaJenisSurat.map(s => `<li>${s}</li>`).join('')}</ul></div>
+                <p class="mt-4 text-sm">✍️ Identitas: Nama, NIK, TTL, Agama, Status Kawin, Pekerjaan, Alamat</p></div>`;
+        }
+
+        let currentPage = "beranda";
+        function renderPage(page) {
+            currentPage = page;
+            const container = document.getElementById('page-content');
+            if(page === "beranda") container.innerHTML = renderBeranda();
+            else if(page === "ajukan") container.innerHTML = renderAjukanSurat();
+            else if(page === "daftar") container.innerHTML = renderDaftarSurat();
+            else if(page === "ktp") container.innerHTML = renderPermohonanKTP();
+            else if(page === "tentang") container.innerHTML = renderTentang();
+            
+            if(page === "ajukan") {
+                const nikInput = document.getElementById('nik');
+                const lengthDisplay = nikInput.parentElement?.querySelector('.nik-length');
+                
+                nikInput.addEventListener('input', function(e) {
+                    let value = validateAndFormatNIK(this);
+                    if (lengthDisplay) lengthDisplay.textContent = `${value.length}/16 digit`;
+                    loadWargaData(value, "");
+                });
+                
+                document.getElementById('formSuratBaru').onsubmit = (e) => {
+                    e.preventDefault();
+                    const nik = document.getElementById('nik').value;
+                    if (nik.length !== 16 && nik.length > 0) {
+                        alert("⚠️ NIK harus terdiri dari 16 digit angka!");
+                        return;
+                    }
+                    buatSuratBaru(document.getElementById('jenisSurat').value, {
+                        nik: nik,
+                        nama: document.getElementById('nama').value,
+                        tempatLahir: document.getElementById('tempatLahir').value,
+                        tglLahir: document.getElementById('tglLahir').value,
+                        agama: document.getElementById('agama').value,
+                        statusKawin: document.getElementById('statusKawin').value,
+                        pekerjaan: document.getElementById('pekerjaan').value,
+                        alamat: document.getElementById('alamat').value,
+                        keperluan: document.getElementById('keperluan').value,
+                        keterangan: document.getElementById('keterangan').value
+                    });
+                };
+            }
+            if(page === "ktp") {
+                const nikInputKtp = document.getElementById('nikKtp');
+                const lengthDisplayKtp = document.querySelector('.nik-length-ktp');
+                
+                nikInputKtp.addEventListener('input', function(e) {
+                    let value = validateAndFormatNIK(this);
+                    if (lengthDisplayKtp) lengthDisplayKtp.textContent = `${value.length}/16 digit`;
+                    if (value.length === 16) {
+                        const warga = daftarWarga.find(w => w.nik === value);
+                        if(warga) {
+                            document.getElementById('namaKtp').value = warga.nama;
+                            document.getElementById('tempatLahirKtp').value = warga.tempatLahir;
+                            document.getElementById('tglLahirKtp').value = warga.tglLahir;
+                            document.getElementById('agamaKtp').value = warga.agama;
+                            document.getElementById('statusKawinKtp').value = warga.statusKawin;
+                            document.getElementById('pekerjaanKtp').value = warga.pekerjaan;
+                            document.getElementById('alamatKtp').value = warga.alamat;
+                        }
+                    }
+                });
+                
+                document.getElementById('formKtp').onsubmit = (e) => {
+                    e.preventDefault();
+                    const nik = document.getElementById('nikKtp').value;
+                    if (nik.length !== 16 && nik.length > 0) {
+                        alert("⚠️ NIK harus terdiri dari 16 digit angka!");
+                        return;
+                    }
+                    buatSuratBaru("Permohonan Pembuatan KTP/KK", {
+                        nik: nik,
+                        nama: document.getElementById('namaKtp').value,
+                        tempatLahir: document.getElementById('tempatLahirKtp').value,
+                        tglLahir: document.getElementById('tglLahirKtp').value,
+                        agama: document.getElementById('agamaKtp').value,
+                        statusKawin: document.getElementById('statusKawinKtp').value,
+                        pekerjaan: document.getElementById('pekerjaanKtp').value,
+                        alamat: document.getElementById('alamatKtp').value,
+                        keperluan: document.getElementById('jenisKtp').value,
+                        keterangan: document.getElementById('alasanKtp').value
+                    });
+                };
+            }
+        }
+        
+        window.pilihJenisSurat = (jenis) => {
+            renderPage("ajukan");
+            setTimeout(() => { const s = document.getElementById('jenisSurat'); if(s) s.value = jenis; }, 100);
+        };
+        window.hapusSurat = (id) => { if(confirm("Hapus surat?")) { pengajuanList = pengajuanList.filter(s => s.id !== id); simpanPengajuan(); renderPage(currentPage); } };
+        window.cetakSurat = cetakSurat;
+
+        function renderNav() {
+            document.getElementById('nav-buttons').innerHTML = `
+                <button data-page="beranda" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30"><i class="fas fa-home"></i> Beranda</button>
+                <button data-page="ajukan" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30"><i class="fas fa-plus-circle"></i> Ajukan</button>
+                <button data-page="daftar" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30"><i class="fas fa-list"></i> Daftar</button>
+                <button data-page="ktp" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30"><i class="fas fa-id-card"></i> KTP/KK</button>
+                <button data-page="tentang" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30"><i class="fas fa-question-circle"></i> Tentang</button>
+            `;
+            document.querySelectorAll('#nav-buttons button').forEach(btn => btn.addEventListener('click', () => renderPage(btn.dataset.page)));
+        }
+        renderNav();
+        renderPage("beranda");
+    </script>
+</body>
+</html>
